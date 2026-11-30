@@ -1,0 +1,24 @@
+package it.l1n34.whabot
+
+/**
+ * Punto di incontro tra il servizio di accessibilita' e l'app.
+ * Il servizio non puo' parlare direttamente con la schermata, quindi lascia qui i segnali.
+ */
+object Ponte {
+    /** true quando il bot sta lavorando in modalita' automatica. */
+    @Volatile var automaticoAttivo: Boolean = false
+
+    /** Impostato dal servizio quando ha premuto invio. */
+    @Volatile var ultimoInviato: Long = 0L
+
+    /** Impostato dal servizio se non trova il pulsante di invio. */
+    @Volatile var ultimoErrore: String? = null
+
+    /** Il servizio e' in esecuzione. */
+    @Volatile var servizioVivo: Boolean = false
+
+    fun azzera() {
+        ultimoInviato = 0L
+        ultimoErrore = null
+    }
+}

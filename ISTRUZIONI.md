@@ -1,0 +1,88 @@
+# WhatsApp Bot per Android
+
+App per telefono che manda il messaggio a tutti i numeri di un elenco che incolli tu.
+
+## Scarica e installa
+
+Dalla sezione **[Releases](../../releases)**, sotto **Assets**, scarica `WhatsApp-Bot-Android.apk` direttamente dal telefono.
+
+1. Apri il file scaricato: lo trovi nella tendina delle notifiche o in Download.
+2. Android dice che non puo' installare app da questa origine: tocca **Impostazioni**, attiva il permesso per il browser o per Gestione file, torna indietro e tocca **Installa**.
+3. Se compare Play Protect con "App non sicura", tocca **Installa comunque**.
+
+Succede perche' l'app non e' sul Play Store ed e' firmata con una chiave di prova, non perche' ci sia qualcosa che non va.
+
+Serve Android 8 o successivo e WhatsApp installato sullo stesso telefono.
+
+## Perche' funziona diversamente dalla versione per computer
+
+Sul computer il bot pilota WhatsApp Web dentro il browser. Su Android non si puo':
+WhatsApp Web da telefono non e' utilizzabile, e nessuna app puo' comandare Chrome dall'interno
+del telefono. L'app quindi passa dall'app WhatsApp vera, aprendo una chat alla volta con il
+messaggio gia' scritto. I numeri gia' contattati restano segnati dentro l'app e vengono saltati.
+
+## 1. Numeri
+
+Incolli i numeri nella casella, uno per riga. Vanno bene anche virgole e punti e virgola come
+separatori, quindi puoi incollare un elenco preso da qualsiasi parte.
+
+Sotto la casella e' scritto quanti numeri ha riconosciuto: controlla che il conto torni prima di
+avviare. I doppioni vengono inviati una volta sola.
+
+### Formato dei numeri
+
+Serve il prefisso internazionale:
+
+   - `+39 333 123 4567` -> valido
+   - `0039 333 1234567` -> valido
+   - `333 123 4567` -> errore, manca il prefisso
+
+L'app non aggiunge il +39 da sola. I numeri senza prefisso finiscono nel registro in rosso e non vengono inviati.
+
+## 2. Messaggi
+
+Da 1 a 9. Se ne scrivi piu' di uno vengono alternati seguendo l'ordine dei numeri: al primo il
+messaggio 1, al secondo il 2, e cosi' via.
+
+## 3. Come invia
+
+**Un tocco** (consigliato per iniziare). Per ogni numero l'app apre la chat su WhatsApp con il
+messaggio gia' scritto nella casella. Tu premi il tasto di invio e poi il tasto indietro: l'app
+riprende da sola e passa al numero successivo dopo la pausa. Non serve nessun permesso.
+
+**Automatico**. L'app preme invio da sola. Per funzionare serve accendere il servizio di
+accessibilita': tocca **Accendi**, nell'elenco cerca "WhatsApp Bot - invio automatico", aprilo e
+attiva l'interruttore. Il servizio lavora solo mentre il bot sta inviando e solo dentro WhatsApp.
+
+Questa modalita' dipende da come e' fatta la schermata di WhatsApp: se WhatsApp cambia aspetto
+puo' smettere di trovare il pulsante di invio. In quel caso il registro lo scrive e si puo' tornare
+alla modalita' a un tocco.
+
+## 4. Invio
+
+Contatori, barra di avanzamento e il cursore del **ritmo**, cioe' la pausa media tra un numero e
+l'altro, da 5 a 180 secondi.
+
+- **Prova con 1** manda a un solo numero e si ferma. Usalo sempre la prima volta.
+- **Avvia** parte con tutto l'elenco.
+- **Pausa** si ferma dopo il numero in corso, **Stop** interrompe.
+
+Tieni lo schermo acceso e l'app in primo piano: se il telefono si blocca o passi ad altro, il ciclo
+si interrompe.
+
+## Registro
+
+Mostra cosa succede numero per numero. Rosso: errori. Giallo: avvisi. Verde: inviati.
+
+**Azzera gia' fatti** cancella l'elenco interno dei numeri gia' contattati, cosi' puoi rimandare
+a tutti.
+
+## Se qualcosa non va
+
+Per qualsiasi problema, scrivimi su Telegram: **https://t.me/L1n34**
+
+Lo trovi anche dentro l'app: il tasto **?** in alto a destra.
+
+   - WhatsApp non risulta installato -> l'app cerca `com.whatsapp`; le versioni Business non sono supportate
+   - Il messaggio non risulta inviato -> il numero potrebbe non avere WhatsApp
+   - In automatico non preme invio -> controlla che il servizio di accessibilita' sia acceso

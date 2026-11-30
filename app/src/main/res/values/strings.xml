@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WhatsApp Bot</string>
+    <string name="servizio_nome">WhatsApp Bot - invio automatico</string>
+    <string name="servizio_descrizione">Serve solo alla modalita\' automatica: quando WhatsApp mostra la chat con il messaggio gia\' scritto, preme il pulsante di invio e torna indietro. Funziona solo mentre il bot sta lavorando.</string>
+</resources>
