@@ -4,6 +4,12 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// Chiave di firma: arriva dai segreti della repository tramite variabili d'ambiente.
+// Se non c'e', la build usa la chiave di debug e l'APK resta comunque installabile.
+val chiaveFile: String? = System.getenv("CHIAVE_FILE")
+val chiavePassword: String? = System.getenv("CHIAVE_PASSWORD")
+val chiaveAlias: String = System.getenv("CHIAVE_ALIAS") ?: "whabot"
+
 android {
     namespace = "it.l1n34.whabot"
     compileSdk = 35
@@ -12,15 +18,25 @@ android {
         applicationId = "it.l1n34.whabot"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.0.1"
+        versionCode = 3
+        versionName = "1.0.2"
+    }
+
+    signingConfigs {
+        if (chiaveFile != null && chiavePassword != null) {
+            create("rilascio") {
+                storeFile = file(chiaveFile)
+                storePassword = chiavePassword
+                keyAlias = chiaveAlias
+                keyPassword = chiavePassword
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // firmato con la chiave di debug: serve solo perche' l'APK sia installabile
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("rilascio") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
