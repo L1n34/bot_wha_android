@@ -111,6 +111,9 @@ class Bot(app: Application) : AndroidViewModel(app) {
         val messaggi = _ui.value.messaggi.map { it.trimEnd() }.filter { it.isNotBlank() }
         if (messaggi.isEmpty()) { log("errore", "Scrivi almeno un messaggio."); return }
         if (!Invio.whatsappInstallato(getApplication())) { log("errore", "WhatsApp non risulta installato su questo telefono."); return }
+        if (_ui.value.modo == Modo.AUTOMATICO && !BuildConfig.AUTOMATICO) {
+            _ui.value = _ui.value.copy(modo = Modo.UN_TOCCO)
+        }
         if (_ui.value.modo == Modo.AUTOMATICO && !Ponte.servizioVivo) {
             log("errore", "Modalita' automatica: accendi prima il servizio di accessibilita' col pulsante qui sopra.")
             return

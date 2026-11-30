@@ -18,8 +18,8 @@ android {
         applicationId = "it.l1n34.whabot"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
     }
 
     signingConfigs {
@@ -44,7 +44,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
-    buildFeatures { compose = true }
+    flavorDimensions += "modalita"
+    productFlavors {
+        create("base") {
+            dimension = "modalita"
+            // senza servizio di accessibilita': si installa senza litigare con Play Protect
+            buildConfigField("boolean", "AUTOMATICO", "false")
+        }
+        create("completo") {
+            dimension = "modalita"
+            buildConfigField("boolean", "AUTOMATICO", "true")
+        }
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 }
 
 dependencies {

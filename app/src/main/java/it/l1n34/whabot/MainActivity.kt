@@ -94,6 +94,17 @@ private fun Schermata(bot: Bot) {
         }
 
         Carta("3  Come invia") {
+            if (!BuildConfig.AUTOMATICO) {
+                Text(
+                    "Questa versione invia a un tocco: per ogni numero l'app apre la chat col messaggio gia' scritto, premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola.",
+                    color = Tenue, fontSize = 12.sp,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Se vuoi che l'invio venga premuto da solo, scarica la versione \"automatico\" dalla pagina delle release: va installata disattivando temporaneamente l'analisi di Play Protect.",
+                    color = Tenue, fontSize = 12.sp,
+                )
+            } else
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(

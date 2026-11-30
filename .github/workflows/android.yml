@@ -32,12 +32,13 @@ jobs:
             echo "Nessuna chiave nei segreti: firmo con quella di debug."
           fi
       - name: Compila l'APK
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleBaseRelease assembleCompletoRelease --no-daemon --stacktrace
       - name: Rinomina
         run: |
           set -e
           mkdir -p uscita
-          cp app/build/outputs/apk/release/*.apk "uscita/WhatsApp-Bot-Android.apk"
+          cp app/build/outputs/apk/base/release/*.apk "uscita/WhatsApp-Bot-Android.apk"
+          cp app/build/outputs/apk/completo/release/*.apk "uscita/WhatsApp-Bot-Android-automatico.apk"
           ls -la uscita
       - uses: actions/upload-artifact@v4
         with:

@@ -4,7 +4,25 @@ App per telefono che manda il messaggio a tutti i numeri di un elenco che incoll
 
 ## Scarica e installa
 
-Dalla sezione **[Releases](../../releases)**, sotto **Assets**, scarica `WhatsApp-Bot-Android.apk` direttamente dal telefono.
+Dalla sezione **[Releases](../../releases)**, sotto **Assets**, ci sono due versioni. Scaricale dal telefono.
+
+| File | Come invia | Installazione |
+|---|---|---|
+| `WhatsApp-Bot-Android.apk` | a un tocco | normale |
+| `WhatsApp-Bot-Android-automatico.apk` | automatica | serve disattivare Play Protect |
+
+Se non sai quale scegliere, prendi la prima: fa la stessa cosa, chiede solo un tocco per numero.
+
+### Perche' due versioni
+
+La versione automatica usa il servizio di accessibilita' di Android, lo stesso permesso di cui
+abusano i programmi di frode bancaria. Google quindi blocca d'ufficio l'installazione di qualsiasi
+app che lo dichiari e non arrivi dal Play Store, senza offrire un "installa comunque". La versione
+a un tocco non lo dichiara e si installa senza problemi.
+
+Per installare quella automatica: Play Store, tocca la tua immagine in alto a destra, **Play
+Protect**, ingranaggio in alto a destra, disattiva **Analizza le app**, installa l'APK, poi
+riattiva l'analisi. L'app gia' installata continua a funzionare.
 
 1. Apri il file scaricato: lo trovi nella tendina delle notifiche o in Download.
 2. Android dice che non puo' installare app da questa origine: tocca **Impostazioni**, attiva il permesso per il browser o per Gestione file, torna indietro e tocca **Installa**.
