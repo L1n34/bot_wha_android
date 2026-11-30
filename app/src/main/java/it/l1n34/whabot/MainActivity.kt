@@ -59,7 +59,12 @@ private fun Schermata(bot: Bot) {
     var aiutoAperto by remember { mutableStateOf(false) }
 
     Column(
-        Modifier.fillMaxSize().background(Sfondo).padding(14.dp).verticalScroll(rememberScrollState()),
+        Modifier
+            .fillMaxSize()
+            .background(Sfondo)
+            .safeDrawingPadding()
+            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // intestazione con stato e tasto aiuto
@@ -68,7 +73,12 @@ private fun Schermata(bot: Bot) {
                 Text("WhatsApp Bot", color = Testo, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(etichettaStato(s.stato), color = Tenue, fontSize = 13.sp)
             }
-            OutlinedButton(onClick = { aiutoAperto = true }, shape = RoundedCornerShape(50)) { Text("?") }
+            OutlinedButton(
+                onClick = { aiutoAperto = true },
+                shape = RoundedCornerShape(50),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(48.dp),
+            ) { Text("?", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
 
         Carta("1  Numeri") {
