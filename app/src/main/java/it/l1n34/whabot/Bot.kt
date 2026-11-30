@@ -5,6 +5,8 @@ import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,6 +36,7 @@ data class UiState(
     val indiceMessaggio: Int = 0,
     val prossimoTra: Int = 0,
     val registro: List<RigaRegistro> = emptyList(),
+    val aggiornamento: Aggiornamenti.Nuova? = null,
 ) {
     val attivo: Boolean get() = stato == Stato.IN_CORSO || stato == Stato.IN_PAUSA || stato == Stato.LETTURA
 }
@@ -51,7 +54,23 @@ class Bot(app: Application) : AndroidViewModel(app) {
 
     private val prefs = app.getSharedPreferences("whabot", Context.MODE_PRIVATE)
 
-    init { carica() }
+    init {
+        carica()
+        cercaAggiornamenti()
+    }
+
+    /** All'avvio guarda su GitHub se c'e' una versione piu' recente. */
+    private fun cercaAggiornamenti() {
+        viewModelScope.launch {
+            val nuova = withContext(Dispatchers.IO) { Aggiornamenti.controlla(BuildConfig.VERSION_NAME) }
+            if (nuova != null) {
+                _ui.value = _ui.value.copy(aggiornamento = nuova)
+                log("info", "Disponibile la versione ${nuova.versione}")
+            }
+        }
+    }
+
+    fun chiudiAggiornamento() { _ui.value = _ui.value.copy(aggiornamento = null) }
 
     // ---------- salvataggio ----------
     private fun carica() {

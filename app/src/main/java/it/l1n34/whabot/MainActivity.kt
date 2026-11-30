@@ -205,6 +205,28 @@ private fun Schermata(bot: Bot) {
         Spacer(Modifier.height(20.dp))
     }
 
+    val nuova = s.aggiornamento
+    if (nuova != null) {
+        AlertDialog(
+            onDismissRequest = { bot.chiudiAggiornamento() },
+            title = { Text("E' disponibile una nuova versione") },
+            text = {
+                Column {
+                    Text("Hai la ${BuildConfig.VERSION_NAME}. L'ultima disponibile e' la ${nuova.versione}.")
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Scaricala e installala sopra questa: non serve disinstallare, i numeri gia' fatti restano.",
+                        color = Tenue, fontSize = 12.sp,
+                    )
+                }
+            },
+            confirmButton = {
+                Button(onClick = { Invio.apriLink(ctx, nuova.pagina); bot.chiudiAggiornamento() }) { Text("Vai al download") }
+            },
+            dismissButton = { TextButton(onClick = { bot.chiudiAggiornamento() }) { Text("Piu' tardi") } },
+        )
+    }
+
     if (aiutoAperto) {
         AlertDialog(
             onDismissRequest = { aiutoAperto = false },

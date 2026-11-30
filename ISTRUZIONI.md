@@ -97,6 +97,21 @@ Mostra cosa succede numero per numero. Rosso: errori. Giallo: avvisi. Verde: inv
 **Azzera gia' fatti** cancella l'elenco interno dei numeri gia' contattati, cosi' puoi rimandare
 a tutti.
 
+## Aggiornamenti
+
+All'avvio l'app controlla su GitHub se c'e' una versione piu' recente. Se c'e', compare una
+finestrella con la tua versione, quella nuova e un pulsante che apre la pagina del download.
+
+Il file nuovo si installa **sopra** quello vecchio: non serve disinstallare e i numeri gia' fatti
+restano. Vale dalla versione 1.0.2 in poi, da quando l'app e' firmata con una chiave stabile. Se
+avevi la 1.0.0 o la 1.0.1, quelle vanno disinstallate una volta sola, perche' erano firmate in
+modo diverso e Android rifiuta l'aggiornamento.
+
+Puoi passare liberamente dalla versione a un tocco a quella automatica e viceversa: si
+sostituiscono come un normale aggiornamento.
+
+Senza connessione non succede nulla e non compare nessun errore.
+
 ## Se qualcosa non va
 
 Per qualsiasi problema, scrivimi su Telegram: **https://t.me/L1n34**
