@@ -94,18 +94,40 @@ private fun Schermata(bot: Bot) {
         }
 
         Carta("3  Come invia") {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Scelta("Un tocco", s.modo == Modo.UN_TOCCO, !s.attivo) { bot.setModo(Modo.UN_TOCCO) }
-                Scelta("Automatico", s.modo == Modo.AUTOMATICO, !s.attivo) { bot.setModo(Modo.AUTOMATICO) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (s.modo == Modo.AUTOMATICO) "Invio automatico" else "Invio a un tocco",
+                        color = Testo, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        if (s.modo == Modo.AUTOMATICO) "Preme invio da solo" else "L'invio lo premi tu",
+                        color = Tenue, fontSize = 12.sp,
+                    )
+                }
+                Switch(
+                    checked = s.modo == Modo.AUTOMATICO,
+                    onCheckedChange = { bot.setModo(if (it) Modo.AUTOMATICO else Modo.UN_TOCCO) },
+                    enabled = !s.attivo,
+                )
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             if (s.modo == Modo.UN_TOCCO) {
-                Text("L'app apre la chat col messaggio gia' scritto: premi invio su WhatsApp e torna indietro. Il bot passa al numero dopo.", color = Tenue, fontSize = 12.sp)
+                Text(
+                    "Per ogni numero l'app apre la chat col messaggio gia' scritto: premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola e passa al numero dopo. Non serve nessun permesso.",
+                    color = Tenue, fontSize = 12.sp,
+                )
             } else {
-                Text("Il servizio di accessibilita' preme invio da solo. Va acceso a mano una volta sola.", color = Tenue, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Il servizio di accessibilita' preme invio al posto tuo. Va acceso a mano una volta sola e lavora solo dentro WhatsApp mentre il bot sta inviando.",
+                    color = Tenue, fontSize = 12.sp,
+                )
+                Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (Ponte.servizioVivo) "Servizio acceso" else "Servizio spento", color = if (Ponte.servizioVivo) Verde else Color(0xFFE5534B), fontSize = 13.sp)
+                    Text(
+                        if (Ponte.servizioVivo) "Servizio acceso" else "Servizio spento",
+                        color = if (Ponte.servizioVivo) Verde else Color(0xFFE5534B), fontSize = 13.sp,
+                    )
                     OutlinedButton(onClick = { Invio.apriImpostazioniAccessibilita(ctx) }) { Text("Accendi") }
                 }
             }
@@ -198,12 +220,6 @@ private fun Campo(valore: String, onCambia: (String) -> Unit, etichetta: String,
         singleLine = righe == 1, minLines = righe,
         modifier = Modifier.fillMaxWidth(),
     )
-}
-
-@Composable
-private fun Scelta(testo: String, scelto: Boolean, attivo: Boolean, onClick: () -> Unit) {
-    if (scelto) Button(onClick = onClick, enabled = attivo) { Text(testo, fontSize = 13.sp) }
-    else OutlinedButton(onClick = onClick, enabled = attivo) { Text(testo, fontSize = 13.sp) }
 }
 
 @Composable

@@ -46,6 +46,8 @@ messaggio 1, al secondo il 2, e cosi' via.
 
 ## 3. Come invia
 
+La scelta si fa con l'interruttore in cima alla sezione: spento e' "un tocco", acceso e' "automatico".
+
 **Un tocco** (consigliato per iniziare). Per ogni numero l'app apre la chat su WhatsApp con il
 messaggio gia' scritto nella casella. Tu premi il tasto di invio e poi il tasto indietro: l'app
 riprende da sola e passa al numero successivo dopo la pausa. Non serve nessun permesso.
