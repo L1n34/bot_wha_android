@@ -81,7 +81,8 @@ alla modalita' a un tocco.
 ## 4. Invio
 
 Contatori, barra di avanzamento e il cursore del **ritmo**, cioe' la pausa media tra un numero e
-l'altro, da 5 a 180 secondi.
+l'altro, da 5 a 180 secondi. Il tasto **Default** a fianco del cursore rimette il valore
+consigliato (25 secondi).
 
 - **Prova con 1** manda a un solo numero e si ferma. Usalo sempre la prima volta.
 - **Avvia** parte con tutto l'elenco.
@@ -114,9 +115,18 @@ Senza connessione non succede nulla e non compare nessun errore.
 
 ## Se qualcosa non va
 
-Per qualsiasi problema, scrivimi su Telegram: **https://t.me/L1n34**
+Per qualsiasi problema, scrivimi su Telegram: **https://t.me/L1n34** — mandami uno screen della
+schermata, cosi' capisco subito dov'e' il problema.
 
 Lo trovi anche dentro l'app: il tasto **?** in alto a destra.
+
+## Tutorial
+
+La prima volta che apri l'app parte da solo un tutorial: illumina un blocco per volta e spiega in
+due righe a cosa serve. Si gira con **Avanti** e **Indietro**, si chiude con **Salta** o **Fine**.
+
+Dopo la prima volta non compare piu'. Per rivederlo: tasto **?** in alto a destra, poi
+**Rivedi il tutorial**.
 
    - WhatsApp non risulta installato -> l'app cerca `com.whatsapp`; le versioni Business non sono supportate
    - Il messaggio non risulta inviato -> il numero potrebbe non avere WhatsApp

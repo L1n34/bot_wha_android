@@ -37,6 +37,8 @@ data class UiState(
     val prossimoTra: Int = 0,
     val registro: List<RigaRegistro> = emptyList(),
     val aggiornamento: Aggiornamenti.Nuova? = null,
+    /** passo del tutorial in corso; -1 vuol dire tutorial chiuso */
+    val tutorialPasso: Int = -1,
 ) {
     val attivo: Boolean get() = stato == Stato.IN_CORSO || stato == Stato.IN_PAUSA || stato == Stato.LETTURA
 }
@@ -80,6 +82,7 @@ class Bot(app: Application) : AndroidViewModel(app) {
             pausaSec = prefs.getInt("pausa", 25),
             modo = if (prefs.getString("modo", "UN_TOCCO") == "AUTOMATICO") Modo.AUTOMATICO else Modo.UN_TOCCO,
             messaggi = (prefs.getString("messaggi", "") ?: "").split("\u0000").let { if (it.size == 1 && it[0].isEmpty()) listOf("") else it },
+            tutorialPasso = if (prefs.getBoolean("tutorialVisto", false)) -1 else 0,
         )
     }
 
@@ -92,6 +95,14 @@ class Bot(app: Application) : AndroidViewModel(app) {
             .putString("messaggi", s.messaggi.joinToString("\u0000"))
             .putStringSet("fatti", fatti.toSet())
             .apply()
+    }
+
+    // ---------- tutorial ----------
+    fun tutorialApri() { _ui.value = _ui.value.copy(tutorialPasso = 0) }
+    fun tutorialVai(i: Int) { _ui.value = _ui.value.copy(tutorialPasso = i.coerceAtLeast(0)) }
+    fun tutorialChiudi() {
+        _ui.value = _ui.value.copy(tutorialPasso = -1)
+        prefs.edit().putBoolean("tutorialVisto", true).apply()
     }
 
     fun azzeraFatti() {
