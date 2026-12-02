@@ -4,6 +4,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Pubblica come beta (non appare nell_aggiornamento automatico)'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -52,8 +57,13 @@ jobs:
           set -e
           TAG="${{ github.ref_name }}"
           if [ "$TAG" = "main" ]; then TAG="v$(grep versionName app/build.gradle.kts | head -1 | cut -d'"' -f2)"; fi
+          PRE=""
+          if [ "${{ inputs.prerelease }}" = "true" ] || [[ "$TAG" == *-beta* ]] || [[ "$TAG" == *-rc* ]]; then
+            PRE="--prerelease"
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" uscita/*.apk --clobber
+            if [ -n "$PRE" ]; then gh release edit "$TAG" --prerelease; fi
           else
-            gh release create "$TAG" uscita/*.apk --title "$TAG" --notes-file .github/release-notes.md
+            gh release create "$TAG" uscita/*.apk --title "$TAG" --notes-file .github/release-notes.md $PRE
           fi
