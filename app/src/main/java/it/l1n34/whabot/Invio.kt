@@ -28,6 +28,20 @@ object Invio {
         ctx.startActivity(intent)
     }
 
+    /**
+     * Apre la chat di un gruppo tramite il suo link d'invito. A differenza di un numero,
+     * il link di un gruppo non accetta un messaggio precompilato nell'URL: la chat si apre
+     * vuota e il testo va scritto a parte (vedi [scriviEInvia] nel servizio di accessibilita'
+     * per la modalita' automatica; nella modalita' a un tocco lo scrive l'utente).
+     */
+    fun apriGruppo(ctx: Context, url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            setPackage("com.whatsapp")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        ctx.startActivity(intent)
+    }
+
     /** Porta l'utente alla schermata dove si accende il servizio di accessibilita'. */
     fun apriImpostazioniAccessibilita(ctx: Context) {
         ctx.startActivity(

@@ -1,7 +1,14 @@
 package it.l1n34.whabot
 
-/** Un numero da contattare, con l'origine da cui e' stato letto. */
-data class Contatto(val riferimento: String, val numero: String)
+/** Una voce da contattare: un numero di telefono oppure il link di un gruppo. */
+sealed class Voce {
+    abstract val riferimento: String
+    data class Numero(override val riferimento: String, val numero: String) : Voce()
+    data class Gruppo(override val riferimento: String, val url: String) : Voce()
+}
+
+/** Riconoscimento del tipo di riga, prima ancora di sapere se e' valida o no. */
+private val RE_GRUPPO = Regex("^https://chat\\.whatsapp\\.com/\\S+", RegexOption.IGNORE_CASE)
 
 object Numeri {
     /**
@@ -29,9 +36,14 @@ object Numeri {
 
     fun valido(numero: String) = numero.length >= 8
 
+    /** true se la riga e' il link d'invito di un gruppo WhatsApp. */
+    fun eGruppo(riga: String) = RE_GRUPPO.containsMatchIn(riga.trim())
+
+    fun urlGruppo(riga: String): String = RE_GRUPPO.find(riga.trim())?.value ?: riga.trim()
+
     /** Risultato della lettura di un elenco: cosa inviare e cosa e' stato scartato. */
     data class Esito(
-        val daInviare: List<Contatto>,
+        val daInviare: List<Voce>,
         val doppioni: Int,
         val nonValidi: Int,
         val giaFatti: Int,
@@ -39,11 +51,21 @@ object Numeri {
     )
 
     /**
-     * Prende righe grezze (una per numero) e prepara l'elenco.
-     * [fatti] sono i numeri gia' inviati, da saltare.
+     * Chiave univoca di una voce, usata per il registro "gia' fatti" e per i doppioni
+     * dentro la stessa lista.
+     */
+    private fun chiave(v: Voce): String = when (v) {
+        is Voce.Numero -> "numero:${v.numero}"
+        is Voce.Gruppo -> "gruppo:${v.url}"
+    }
+
+    /**
+     * Prende righe grezze (una per voce) e prepara l'elenco. Ogni riga puo' essere un
+     * numero di telefono (col prefisso internazionale) oppure il link di un gruppo
+     * (chat.whatsapp.com/...). [fatti] sono le voci gia' inviate, da saltare.
      */
     fun prepara(righe: List<String>, fatti: Set<String>, etichetta: (Int) -> String): Esito {
-        val daInviare = mutableListOf<Contatto>()
+        val daInviare = mutableListOf<Voce>()
         val visti = mutableSetOf<String>()
         val avvisi = mutableListOf<String>()
         var doppioni = 0
@@ -52,20 +74,29 @@ object Numeri {
 
         righe.forEachIndexed { i, riga ->
             if (riga.isBlank()) return@forEachIndexed
-            val numero = normalizza(riga)
-            if (numero.isEmpty() || !valido(numero)) {
-                nonValidi++
-                avvisi += "${etichetta(i)}: ${motivo(riga)} -> ${riga.trim()}"
-                return@forEachIndexed
+            val ref = etichetta(i)
+
+            val voce: Voce = if (eGruppo(riga)) {
+                Voce.Gruppo(ref, urlGruppo(riga))
+            } else {
+                val numero = normalizza(riga)
+                if (numero.isEmpty() || !valido(numero)) {
+                    nonValidi++
+                    avvisi += "$ref: ${motivo(riga)} -> ${riga.trim()}"
+                    return@forEachIndexed
+                }
+                Voce.Numero(ref, numero)
             }
-            if (!visti.add(numero)) { doppioni++; return@forEachIndexed }
-            if (fatti.contains(numero)) { giaFatti++; return@forEachIndexed }
-            daInviare += Contatto(etichetta(i), numero)
+
+            val k = chiave(voce)
+            if (!visti.add(k)) { doppioni++; return@forEachIndexed }
+            if (fatti.contains(k)) { giaFatti++; return@forEachIndexed }
+            daInviare += voce
         }
         return Esito(daInviare, doppioni, nonValidi, giaFatti, avvisi)
     }
 
-    /** Separa un testo incollato: a capo, virgole o punti e virgola. */
+    /** Separa un testo incollato: una voce per riga. */
     fun righeDaTesto(testo: String): List<String> =
-        testo.split(Regex("[\\r\\n,;]+")).map { it.trim() }.filter { it.isNotEmpty() }
+        testo.split(Regex("[\\r\\n]+")).map { it.trim() }.filter { it.isNotEmpty() }
 }

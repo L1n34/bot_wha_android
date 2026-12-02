@@ -18,8 +18,8 @@ android {
         applicationId = "it.l1n34.whabot"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.3.0"
+        versionCode = 8
+        versionName = "2.0.0-beta.1"
     }
 
     signingConfigs {

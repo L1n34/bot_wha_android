@@ -106,7 +106,7 @@ class Bot(app: Application) : AndroidViewModel(app) {
     }
 
     fun azzeraFatti() {
-        fatti.clear(); salva(); log("info", "Elenco dei numeri gia' inviati azzerato.")
+        fatti.clear(); salva(); log("info", "Elenco delle voci gia' inviate azzerato.")
     }
 
     // ---------- modifiche dall'interfaccia ----------
@@ -152,9 +152,9 @@ class Bot(app: Application) : AndroidViewModel(app) {
         fermato = false; inPausa = false
         lavoro = viewModelScope.launch {
             try {
-                val contatti = leggiContatti()
-                if (contatti.isEmpty()) { log("avviso", "Nessun numero da inviare."); _ui.value = _ui.value.copy(stato = Stato.PRONTO); return@launch }
-                ciclo(if (soloUno) contatti.take(1) else contatti, messaggi)
+                val voci = leggiContatti()
+                if (voci.isEmpty()) { log("avviso", "Nessuna voce da inviare."); _ui.value = _ui.value.copy(stato = Stato.PRONTO); return@launch }
+                ciclo(if (soloUno) voci.take(1) else voci, messaggi)
             } catch (e: Exception) {
                 log("errore", e.message ?: "errore sconosciuto")
                 _ui.value = _ui.value.copy(stato = Stato.FERMO)
@@ -162,14 +162,16 @@ class Bot(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun leggiContatti(): List<Contatto> {
+    private suspend fun leggiContatti(): List<Voce> {
         _ui.value = _ui.value.copy(stato = Stato.LETTURA, registro = _ui.value.registro)
         val s = _ui.value
         val righe: List<Pair<String, String>> =
             Numeri.righeDaTesto(s.lista).mapIndexed { i, v -> Pair("riga ${i + 1}", v) }
         val esito = Numeri.prepara(righe.map { it.second }, fatti) { i -> righe[i].first }
         esito.avvisi.forEach { log("errore", it) }
-        log("info", "Da inviare ${esito.daInviare.size}, gia' fatti ${esito.giaFatti}, doppioni ${esito.doppioni}, non validi ${esito.nonValidi}")
+        val nGruppi = esito.daInviare.count { it is Voce.Gruppo }
+        val nNumeri = esito.daInviare.size - nGruppi
+        log("info", "Da inviare $nNumeri numeri e $nGruppi gruppi, gia' fatti ${esito.giaFatti}, doppioni ${esito.doppioni}, non validi ${esito.nonValidi}")
         _ui.value = _ui.value.copy(
             stato = Stato.PRONTO, totale = esito.daInviare.size, inviati = 0, errori = 0,
             doppioni = esito.doppioni, nonValidi = esito.nonValidi, giaFatti = esito.giaFatti,
@@ -177,32 +179,42 @@ class Bot(app: Application) : AndroidViewModel(app) {
         return esito.daInviare
     }
 
-    private suspend fun ciclo(contatti: List<Contatto>, messaggi: List<String>) {
+    private fun chiaveVoce(v: Voce): String = when (v) {
+        is Voce.Numero -> "numero:${v.numero}"
+        is Voce.Gruppo -> "gruppo:${v.url}"
+    }
+
+    private fun etichettaVoce(v: Voce): String = when (v) {
+        is Voce.Numero -> "+${v.numero}"
+        is Voce.Gruppo -> v.url
+    }
+
+    private suspend fun ciclo(voci: List<Voce>, messaggi: List<String>) {
         _ui.value = _ui.value.copy(stato = Stato.IN_CORSO)
         Ponte.automaticoAttivo = _ui.value.modo == Modo.AUTOMATICO
         var inviati = 0
         try {
-            for ((i, c) in contatti.withIndex()) {
+            for ((i, v) in voci.withIndex()) {
                 if (fermato) break
                 attendiRipresa()
                 if (fermato) break
 
                 val msg = messaggi[i % messaggi.size]
-                _ui.value = _ui.value.copy(inCorso = "+${c.numero}", indiceMessaggio = (i % messaggi.size) + 1)
-                log("info", "${c.riferimento}: +${c.numero} (messaggio ${(i % messaggi.size) + 1}/${messaggi.size})")
+                _ui.value = _ui.value.copy(inCorso = etichettaVoce(v), indiceMessaggio = (i % messaggi.size) + 1)
+                log("info", "${v.riferimento}: ${etichettaVoce(v)} (messaggio ${(i % messaggi.size) + 1}/${messaggi.size})")
 
-                val ok = inviaUno(c, msg)
+                val ok = inviaUno(v, msg)
                 if (ok) {
                     inviati++
-                    fatti += c.numero
+                    fatti += chiaveVoce(v)
                     salva()
                     _ui.value = _ui.value.copy(inviati = inviati)
-                    log("ok", "${c.riferimento}: fatto")
+                    log("ok", "${v.riferimento}: fatto")
                 } else {
                     _ui.value = _ui.value.copy(errori = _ui.value.errori + 1)
                 }
 
-                if (i < contatti.size - 1 && !fermato) pausaUmana()
+                if (i < voci.size - 1 && !fermato) pausaUmana()
             }
             _ui.value = _ui.value.copy(
                 stato = if (fermato) Stato.INTERROTTO else Stato.FINITO,
@@ -214,31 +226,42 @@ class Bot(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun inviaUno(c: Contatto, messaggio: String): Boolean {
+    private suspend fun inviaUno(v: Voce, messaggio: String): Boolean {
         Ponte.azzera()
         ritorno = CompletableDeferred()
+
+        // Il link di un gruppo non porta un testo precompilato come wa.me/<numero>?text=...:
+        // in automatico il servizio deve scriverlo lui nella casella prima di premere invio.
+        if (v is Voce.Gruppo && _ui.value.modo == Modo.AUTOMATICO) Ponte.messaggioDaScrivere = messaggio
+
         try {
-            Invio.apriChat(getApplication(), c.numero, messaggio)
+            when (v) {
+                is Voce.Numero -> Invio.apriChat(getApplication(), v.numero, messaggio)
+                is Voce.Gruppo -> Invio.apriGruppo(getApplication(), v.url)
+            }
         } catch (e: Exception) {
-            log("errore", "${c.riferimento}: non riesco ad aprire la chat (${e.message})")
+            log("errore", "${v.riferimento}: non riesco ad aprire la chat (${e.message})")
             return false
         }
 
         return if (_ui.value.modo == Modo.AUTOMATICO) {
-            // aspetto che il servizio prema invio
+            // aspetto che il servizio (eventualmente scriva il testo e) prema invio
             val esito = withTimeoutOrNull(45_000) {
                 while (Ponte.ultimoInviato == 0L && Ponte.ultimoErrore == null && !fermato) delay(250)
                 Ponte.ultimoInviato != 0L
             }
             when {
                 esito == true -> { withTimeoutOrNull(8_000) { ritorno?.await() }; true }
-                Ponte.ultimoErrore != null -> { log("errore", "${c.riferimento}: ${Ponte.ultimoErrore}"); false }
-                else -> { log("errore", "${c.riferimento}: il messaggio non risulta inviato (numero senza WhatsApp?)"); false }
+                Ponte.ultimoErrore != null -> { log("errore", "${v.riferimento}: ${Ponte.ultimoErrore}"); false }
+                v is Voce.Gruppo -> { log("errore", "${v.riferimento}: il messaggio non risulta inviato (link non valido, o non sei nel gruppo?)"); false }
+                else -> { log("errore", "${v.riferimento}: il messaggio non risulta inviato (numero senza WhatsApp?)"); false }
             }
         } else {
-            // aspetto che l'utente prema invio e torni indietro
+            // a un tocco: per un gruppo il messaggio non e' precompilato, l'utente deve
+            // scriverlo a mano prima di premere invio e tornare indietro.
+            if (v is Voce.Gruppo) log("avviso", "${v.riferimento}: scrivi il messaggio a mano nel gruppo, poi premi invio e torna indietro.")
             val tornato = withTimeoutOrNull(10 * 60_000) { ritorno?.await() } != null
-            if (!tornato) { log("avviso", "${c.riferimento}: nessun ritorno dall'app, salto"); false } else true
+            if (!tornato) { log("avviso", "${v.riferimento}: nessun ritorno dall'app, salto"); false } else true
         }
     }
 

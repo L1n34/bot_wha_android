@@ -107,10 +107,14 @@ private fun Schermata(bot: Bot) {
                 ) { Text("?", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             }
 
-            Carta("1  Numeri", Modifier.segna("numeri", riquadri)) {
-                Campo(s.lista, { bot.setLista(it) }, "Un numero per riga, con prefisso: +39 333 123 4567", !s.attivo, righe = 7)
+            Carta("1  Numeri e gruppi", Modifier.segna("numeri", riquadri)) {
+                Campo(
+                    s.lista, { bot.setLista(it) },
+                    "Una voce per riga: numero con prefisso (+39 333 123 4567) oppure link di un gruppo (chat.whatsapp.com/...)",
+                    !s.attivo, righe = 7,
+                )
                 val quanti = Numeri.righeDaTesto(s.lista).size
-                Text(if (quanti == 0) "Nessun numero" else "$quanti numeri nella lista", color = Tenue, fontSize = 12.sp)
+                Text(if (quanti == 0) "Nessuna voce" else "$quanti voci nella lista", color = Tenue, fontSize = 12.sp)
             }
 
             Carta("2  Messaggi", Modifier.segna("messaggi", riquadri)) {
@@ -132,7 +136,7 @@ private fun Schermata(bot: Bot) {
             Carta("3  Come invia", Modifier.segna("comeinvia", riquadri)) {
                 if (!BuildConfig.AUTOMATICO) {
                     Text(
-                        "Questa versione invia a un tocco: per ogni numero l'app apre la chat col messaggio gia' scritto, premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola.",
+                        "Questa versione invia a un tocco: per ogni voce l'app apre la chat (col messaggio gia' scritto, se e' un numero), premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola.",
                         color = Tenue, fontSize = 12.sp,
                     )
                     Spacer(Modifier.height(8.dp))
@@ -161,7 +165,7 @@ private fun Schermata(bot: Bot) {
                 Spacer(Modifier.height(8.dp))
                 if (s.modo == Modo.UN_TOCCO) {
                     Text(
-                        "Per ogni numero l'app apre la chat col messaggio gia' scritto: premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola e passa al numero dopo. Non serve nessun permesso.",
+                        "Per ogni voce l'app apre la chat (col messaggio gia' scritto, se e' un numero; per un gruppo va scritto a mano): premi il tasto di invio su WhatsApp e poi il tasto indietro. L'app riprende da sola e passa alla voce dopo. Non serve nessun permesso.",
                         color = Tenue, fontSize = 12.sp,
                     )
                 } else {
@@ -182,7 +186,7 @@ private fun Schermata(bot: Bot) {
 
             Carta("4  Invio", Modifier.segna("invio", riquadri)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Contatore("Da inviare", s.totale, Testo)
+                    Contatore("Da fare", s.totale, Testo)
                     Contatore("Inviati", s.inviati, Verde)
                     Contatore("Errori", s.errori, Color(0xFFE5534B))
                     Contatore("Gia' fatti", s.giaFatti, Tenue)
@@ -193,7 +197,7 @@ private fun Schermata(bot: Bot) {
                 Spacer(Modifier.height(10.dp))
                 Column(Modifier.segna("ritmo", riquadri)) {
                     Text(
-                        "Ritmo: pausa media ${s.pausaSec} s tra un numero e l'altro" +
+                        "Ritmo: pausa media ${s.pausaSec} s tra una voce e l'altra" +
                             (if (s.pausaSec == PAUSA_DEFAULT) " (valore consigliato)" else ""),
                         color = Tenue, fontSize = 12.sp,
                     )
@@ -269,7 +273,7 @@ private fun Schermata(bot: Bot) {
                     Text("Hai la ${BuildConfig.VERSION_NAME}. L'ultima disponibile e' la ${nuova.versione}.")
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Scaricala e installala sopra questa: non serve disinstallare, i numeri gia' fatti restano.",
+                        "Scaricala e installala sopra questa: non serve disinstallare, le voci gia' fatte restano.",
                         color = Tenue, fontSize = 12.sp,
                     )
                 }
@@ -308,8 +312,8 @@ private data class PassoTutorial(val chiave: String, val titolo: String, val tes
 
 private val PASSI_TUTORIAL = listOf(
     PassoTutorial(
-        "numeri", "1 · Numeri",
-        "Incolla qui i numeri da contattare, uno per riga, col prefisso internazionale. Sotto compare il conteggio di quanti ne ha riconosciuti.",
+        "numeri", "1 · Numeri e gruppi",
+        "Incolla qui le voci da contattare, una per riga: un numero col prefisso internazionale, oppure il link d'invito di un gruppo (chat.whatsapp.com/...). Sotto compare il conteggio di quante ne ha riconosciute.",
     ),
     PassoTutorial(
         "messaggi", "2 · Messaggi",
@@ -317,19 +321,19 @@ private val PASSI_TUTORIAL = listOf(
     ),
     PassoTutorial(
         "comeinvia", "3 · Come invia",
-        "Decide chi preme il tasto di invio dentro WhatsApp: tu a ogni numero, oppure l'app da sola col servizio di accessibilita'. L'invio automatico c'e' solo nella versione \"completo\".",
+        "Decide chi preme il tasto di invio dentro WhatsApp: tu a ogni voce, oppure l'app da sola col servizio di accessibilita'. L'invio automatico c'e' solo nella versione \"completo\".",
     ),
     PassoTutorial(
         "invio", "4 · Invio",
-        "Quanti numeri ci sono da fare, quanti sono andati, quanti hanno dato errore e quanti erano gia' stati fatti prima. Sotto, la barra di avanzamento e il numero in corso.",
+        "Quante voci ci sono da fare, quante sono andate, quante hanno dato errore e quante erano gia' state fatte prima. Sotto, la barra di avanzamento e la voce in corso.",
     ),
     PassoTutorial(
         "ritmo", "Il ritmo",
-        "La pausa media tra un numero e l'altro: piu' e' alta, meno rischi che WhatsApp ti blocchi. Il tasto \"Default\" rimette il valore consigliato.",
+        "La pausa media tra una voce e l'altra: piu' e' alta, meno rischi che WhatsApp ti blocchi. Il tasto \"Default\" rimette il valore consigliato.",
     ),
     PassoTutorial(
         "registro", "Registro",
-        "La cronologia di quello che succede, riga per riga: verde se e' andata bene, rossa se c'e' stato un errore. \"Azzera gia' fatti\" dimentica i numeri contattati, cosi' puoi rifarli.",
+        "La cronologia di quello che succede, riga per riga: verde se e' andata bene, rossa se c'e' stato un errore. \"Azzera gia' fatti\" dimentica le voci contattate, cosi' puoi rifarle.",
     ),
     PassoTutorial(
         "aiuto", "Il tasto ?",
@@ -461,7 +465,7 @@ private fun Contatore(etichetta: String, valore: Int, colore: Color) {
 
 private fun etichettaStato(s: Stato) = when (s) {
     Stato.FERMO -> "In attesa"
-    Stato.LETTURA -> "Lettura numeri..."
+    Stato.LETTURA -> "Lettura della lista..."
     Stato.PRONTO -> "Pronto"
     Stato.IN_CORSO -> "Invio in corso"
     Stato.IN_PAUSA -> "In pausa"

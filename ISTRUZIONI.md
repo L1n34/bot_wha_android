@@ -1,6 +1,7 @@
 # WhatsApp Bot per Android
 
-App per telefono che manda il messaggio a tutti i numeri di un elenco che incolli tu.
+App per telefono che manda il messaggio a tutte le voci di un elenco che incolli tu: numeri di
+telefono e link di gruppi WhatsApp.
 
 ## Scarica e installa
 
@@ -36,15 +37,16 @@ Serve Android 8 o successivo e WhatsApp installato sullo stesso telefono.
 
 Sul computer il bot pilota WhatsApp Web dentro il browser. Su Android non si puo':
 WhatsApp Web da telefono non e' utilizzabile, e nessuna app puo' comandare Chrome dall'interno
-del telefono. L'app quindi passa dall'app WhatsApp vera, aprendo una chat alla volta con il
-messaggio gia' scritto. I numeri gia' contattati restano segnati dentro l'app e vengono saltati.
+del telefono. L'app quindi passa dall'app WhatsApp vera, aprendo una chat alla volta. Le voci gia'
+contattate restano segnate dentro l'app e vengono saltate.
 
-## 1. Numeri
+## 1. Numeri e gruppi
 
-Incolli i numeri nella casella, uno per riga. Vanno bene anche virgole e punti e virgola come
-separatori, quindi puoi incollare un elenco preso da qualsiasi parte.
+Incolli le voci nella casella, una per riga: un numero di telefono (col prefisso internazionale)
+oppure il link d'invito di un gruppo (`https://chat.whatsapp.com/...`). Puoi mischiarli
+liberamente nella stessa lista.
 
-Sotto la casella e' scritto quanti numeri ha riconosciuto: controlla che il conto torni prima di
+Sotto la casella e' scritto quante voci ha riconosciute: controlla che il conto torni prima di
 avviare. I doppioni vengono inviati una volta sola.
 
 ### Formato dei numeri
@@ -55,55 +57,69 @@ Serve il prefisso internazionale:
    - `0039 333 1234567` -> valido
    - `333 123 4567` -> errore, manca il prefisso
 
-L'app non aggiunge il +39 da sola. I numeri senza prefisso finiscono nel registro in rosso e non vengono inviati.
+L'app non aggiunge il +39 da sola. Le righe non riconosciute come numero o link di gruppo
+finiscono nel registro in rosso e non vengono inviate.
+
+### Differenza tra un numero e un gruppo
+
+Aprendo un numero, l'app apre la chat con il messaggio **gia' scritto** nella casella (lo fa
+WhatsApp stesso tramite il link). Un link di gruppo invece apre la chat **vuota**: il messaggio va
+scritto a parte.
+
+- In modalita' **a un tocco**: lo scrivi tu a mano nella chat del gruppo, poi premi invio e torni
+  indietro come al solito.
+- In modalita' **automatico**: ci pensa il servizio di accessibilita', che scrive il testo nella
+  casella e poi preme invio da solo.
 
 ## 2. Messaggi
 
-Da 1 a 9. Se ne scrivi piu' di uno vengono alternati seguendo l'ordine dei numeri: al primo il
-messaggio 1, al secondo il 2, e cosi' via.
+Da 1 a 9. Se ne scrivi piu' di uno vengono alternati seguendo l'ordine della lista: alla prima
+voce il messaggio 1, alla seconda il 2, e cosi' via.
 
 ## 3. Come invia
 
 La scelta si fa con l'interruttore in cima alla sezione: spento e' "un tocco", acceso e' "automatico".
 
-**Un tocco** (consigliato per iniziare). Per ogni numero l'app apre la chat su WhatsApp con il
-messaggio gia' scritto nella casella. Tu premi il tasto di invio e poi il tasto indietro: l'app
-riprende da sola e passa al numero successivo dopo la pausa. Non serve nessun permesso.
+**Un tocco** (consigliato per iniziare). Per ogni voce l'app apre la chat su WhatsApp (col
+messaggio gia' scritto, se e' un numero). Tu scrivi il messaggio se serve (solo per i gruppi),
+premi il tasto di invio e poi il tasto indietro: l'app riprende da sola e passa alla voce
+successiva dopo la pausa. Non serve nessun permesso.
 
-**Automatico**. L'app preme invio da sola. Per funzionare serve accendere il servizio di
-accessibilita': tocca **Accendi**, nell'elenco cerca "WhatsApp Bot - invio automatico", aprilo e
-attiva l'interruttore. Il servizio lavora solo mentre il bot sta inviando e solo dentro WhatsApp.
+**Automatico**. L'app scrive (se serve) e preme invio da sola. Per funzionare serve accendere il
+servizio di accessibilita': tocca **Accendi**, nell'elenco cerca "WhatsApp Bot - invio automatico",
+aprilo e attiva l'interruttore. Il servizio lavora solo mentre il bot sta inviando e solo dentro
+WhatsApp.
 
 Questa modalita' dipende da come e' fatta la schermata di WhatsApp: se WhatsApp cambia aspetto
-puo' smettere di trovare il pulsante di invio. In quel caso il registro lo scrive e si puo' tornare
-alla modalita' a un tocco.
+puo' smettere di trovare il pulsante di invio o la casella di testo. In quel caso il registro lo
+scrive e si puo' tornare alla modalita' a un tocco.
 
 ## 4. Invio
 
-Contatori, barra di avanzamento e il cursore del **ritmo**, cioe' la pausa media tra un numero e
-l'altro, da 5 a 180 secondi. Il tasto **Default** a fianco del cursore rimette il valore
+Contatori, barra di avanzamento e il cursore del **ritmo**, cioe' la pausa media tra una voce e
+l'altra, da 5 a 180 secondi. Il tasto **Default** a fianco del cursore rimette il valore
 consigliato (25 secondi).
 
-- **Prova con 1** manda a un solo numero e si ferma. Usalo sempre la prima volta.
+- **Prova con 1** manda a una sola voce e si ferma. Usalo sempre la prima volta.
 - **Avvia** parte con tutto l'elenco.
-- **Pausa** si ferma dopo il numero in corso, **Stop** interrompe.
+- **Pausa** si ferma dopo la voce in corso, **Stop** interrompe.
 
 Tieni lo schermo acceso e l'app in primo piano: se il telefono si blocca o passi ad altro, il ciclo
 si interrompe.
 
 ## Registro
 
-Mostra cosa succede numero per numero. Rosso: errori. Giallo: avvisi. Verde: inviati.
+Mostra cosa succede voce per voce. Rosso: errori. Giallo: avvisi. Verde: inviati.
 
-**Azzera gia' fatti** cancella l'elenco interno dei numeri gia' contattati, cosi' puoi rimandare
-a tutti.
+**Azzera gia' fatti** cancella l'elenco interno delle voci gia' contattate, cosi' puoi rimandare
+a tutte.
 
 ## Aggiornamenti
 
 All'avvio l'app controlla su GitHub se c'e' una versione piu' recente. Se c'e', compare una
 finestrella con la tua versione, quella nuova e un pulsante che apre la pagina del download.
 
-Il file nuovo si installa **sopra** quello vecchio: non serve disinstallare e i numeri gia' fatti
+Il file nuovo si installa **sopra** quello vecchio: non serve disinstallare e le voci gia' fatte
 restano. Vale dalla versione 1.0.2 in poi, da quando l'app e' firmata con una chiave stabile. Se
 avevi la 1.0.0 o la 1.0.1, quelle vanno disinstallate una volta sola, perche' erano firmate in
 modo diverso e Android rifiuta l'aggiornamento.

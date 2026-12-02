@@ -17,8 +17,17 @@ object Ponte {
     /** Il servizio e' in esecuzione. */
     @Volatile var servizioVivo: Boolean = false
 
+    /**
+     * Testo da scrivere nella casella del composer prima di premere invio: usato solo per
+     * i gruppi, il cui link d'invito non porta un messaggio gia' precompilato come accade
+     * invece per un numero aperto con wa.me/<numero>?text=.... Null quando non c'e' niente
+     * da scrivere (caso normale: numero singolo, testo gia' nella casella).
+     */
+    @Volatile var messaggioDaScrivere: String? = null
+
     fun azzera() {
         ultimoInviato = 0L
         ultimoErrore = null
+        messaggioDaScrivere = null
     }
 }
